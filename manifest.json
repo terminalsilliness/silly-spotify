@@ -1,6 +1,6 @@
 {
-  "name": "Reworked Spotify [MAC]",
-  "description": "A minimal, outlined dark rework of Spotify: redesigned home with Last.fm listening stats, artist, playlist, album and profile pages, a Wikipedia panel and themed menus",
+  "name": "Silly Spotify",
+  "description": "A minimal, outlined dark theme for Windows and macOS with 13 colour presets, a redesigned Home, artist, playlist, album and profile pages, optional Last.fm stats and Wikipedia artist pages",
   "preview": "images/preview.png",
   "readme": "README.md",
   "usercss": "user.css",
