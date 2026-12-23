@@ -406,3 +406,45 @@
   apply();
   document.querySelectorAll(".sbo-panel").forEach(mount);
 })();
+
+// Custom app buttons (Marketplace). Spicetify adds these while the top bar first
+// renders, and leaves them out for good if it isn't ready by then. The theme
+// draws its own instead, the same way as the paintbrush.
+(function appButtons() {
+  const apps = window.Spicetify?.Config?.custom_apps;
+  const history = window.Spicetify?.Platform?.History;
+  if (!apps || !history?.push) return void setTimeout(appButtons, 300);
+  if (!apps.length || document.querySelector(".sbo-navlinks")) return;
+
+  const box = document.createElement("div");
+  box.className = "custom-navlinks-scrollable_container sbo-navlinks";
+  const buttons = apps.map(app => {
+    const button = document.createElement("button");
+    button.className = "link-subtle main-globalNav-navLink";
+    button.textContent = app[0].toUpperCase();
+    const label = name => {
+      button.title = name;
+      button.setAttribute("aria-label", name);
+    };
+    label(app[0].toUpperCase() + app.slice(1));
+    button.addEventListener("click", () => history.push(`/${app}`));
+    // Spicetify keeps each app's name and icon in this file
+    fetch(`spicetify-routes-${app}.json`).then(res => res.json()).then(({ name, icon }) => {
+      const text = typeof name === "object" ? name?.[window.Spicetify.Locale?.getLocale?.()] || name?.en : name;
+      if (text) label(text);
+      if (icon) button.innerHTML = icon;
+    }).catch(() => { /* keep the letter */ });
+    box.append(button);
+    return { app, button };
+  });
+  function sync(location) {
+    for (const { app, button } of buttons) {
+      const path = location?.pathname || "";
+      button.classList.toggle("main-globalNav-navLinkActive", path === `/${app}` || path.startsWith(`/${app}/`));
+    }
+  }
+  sync(history.location);
+  history.listen?.(event => sync(event?.location || event));
+  document.body.append(box);
+  document.documentElement.dataset.sboNavlinks = "";
+})();

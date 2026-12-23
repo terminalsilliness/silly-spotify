@@ -237,3 +237,28 @@ html[data-sbo-platform] .Root__main-view :is([data-wa-list],[data-testid="playli
   letter-spacing: 0;
   text-align: center;
 }
+/* The theme's own custom app buttons (see custom.js) replace Spicetify's. */
+html[data-sbo-navlinks] .custom-navlinks-scrollable_container:not(.sbo-navlinks),
+html[data-sbo-no-nav] .sbo-navlinks {
+  display: none !important;
+}
+.sbo-navlinks {
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-app-region: no-drag;
+}
+.sbo-navlinks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
