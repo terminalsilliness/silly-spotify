@@ -1,6 +1,6 @@
-# Silly Spotify [MAC]
+# Silly Spotify
 
-A silly spotify theme built on the Subtle Outline theme. ONLY FOR MACOS
+A silly spotify theme built on the Subtle Outline theme.
 
 ![Reworked Spotify preview](images/preview.png)
 
