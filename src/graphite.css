@@ -1,0 +1,18 @@
+/* Every full-palette preset except Obsidian. */
+html:root .main-connectBar-connectBar.main-connectBar-connected {
+  --background-base: var(--spice-main-elevated);
+  --text-base: var(--spice-subtext);
+  --essential-base: var(--spice-button-active);
+  background: var(--background-base) !important;
+  color: var(--text-base) !important;
+  border-top: 1px solid var(--spice-misc);
+}
+html:root[data-sbo-gradient] {
+  --sbo-liked-bg: linear-gradient(110deg,
+    color-mix(in srgb,var(--sbo-ink) 15%,var(--spice-main)),color-mix(in srgb,var(--spice-text) 4%,var(--spice-main)) 85%);
+}
+
+html:root .main-trackList-rowMarker [data-playing-indicator],
+html:root .main-trackList-rowMarker img[src*="equaliser"] {
+  filter: grayscale(1) brightness(1.35);
+}

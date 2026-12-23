@@ -7,8 +7,8 @@
  *  - removed `.search-searchCategory-contentArea { overflow: visible }`, which
  *    made pages like Liked Songs scroll sideways and look cut off
  *  - removed the old top bar rules (they target class names Spotify no longer
- *    uses; subtle-outline.js now styles the top bar)
- * The top bar layout, settings panel and other tweaks live in subtle-outline.js.
+ *    uses; reworked-spotify.js now styles the top bar)
+ * The top bar layout, settings panel and other tweaks live in reworked-spotify.js.
  */
 
 /* centering the icons on the bar on the left */

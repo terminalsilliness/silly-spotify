@@ -1,0 +1,239 @@
+/* Your layout, Home, Liked Songs and track list styling. Loads after the base theme. */
+/* Spotify changes the Encore version prefix between builds. A transform
+   on this wrapper would position Browse relative to the search field. */
+html[data-sbo-platform] .main-globalNav-searchInputSection [class*="form-input-icon__icon--trailing"] {
+  transform: none !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+html[data-sbo-platform] .main-globalNav-browseButtonWrapper {
+  pointer-events: auto;
+  z-index: 3;
+}
+html[data-sbo-platform="windows"] .Root__globalNav {
+  --sbo-controls: calc(135px / var(--sbo-zoom, 1));
+}
+html[data-sbo-platform="windows"] .main-globalNav-historyButtonsWrapper {
+  padding-inline-start: calc(52px / var(--sbo-zoom, 1)) !important;
+  flex-shrink: 0;
+}
+/* Move the native caption inset outside the outlined toolbar. */
+html[data-sbo-platform="windows"] .main-globalNav-contentRight {
+  margin-inline-end: var(--sbo-controls) !important;
+  flex-shrink: 0;
+}
+html[data-sbo-platform="windows"] .main-globalNav-contentRight .jZZUhUAqjBxjeJnb4GIK {
+  display: none !important;
+}
+html[data-sbo-platform="windows"] :is(.main-globalNav-searchSection,
+    .main-globalNav-searchContainer, .main-globalNav-searchInputSection,
+    .main-globalNav-searchInputContainer) {
+  min-width: 0 !important;
+}
+html[data-sbo-platform="windows"] .main-globalNav-searchSection {
+  flex: 1 1 0 !important;
+}
+html[data-sbo-platform="windows"] .main-globalNav-searchInputSection input {
+  text-overflow: ellipsis;
+}
+
+html[data-sbo-platform] {
+  --sbo-ink: var(--spice-button-active, #c4c6cd);
+  --sbo-symbol: color-mix(in srgb,var(--sbo-ink) 82%,white);
+  --sbo-icon-bg: color-mix(in srgb,var(--sbo-ink) 13%,var(--spice-main));
+  --sbo-edge: color-mix(in srgb,var(--sbo-ink) 25%,var(--spice-main));
+  --sbo-liked-bg: color-mix(in srgb,var(--spice-text) 4%,var(--spice-main));
+}
+html[data-sbo-gradient] {
+  --sbo-liked-bg: radial-gradient(ellipse 82% 160% at 0% 0%,
+    color-mix(in srgb,var(--sbo-ink) 28%,transparent),transparent 88%),
+    linear-gradient(110deg,color-mix(in srgb,var(--sbo-ink) 8%,var(--spice-main)),
+    color-mix(in srgb,var(--spice-text) 4%,var(--spice-main)));
+}
+/* Let Spotify keep its accessible artwork and play overlays. */
+html[data-sbo-platform].sbo-charcoalLiked img[src*="misc.scdn.co/liked-songs/"] {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3C/svg%3E") !important;
+  background: var(--sbo-symbol) !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2C9.7 19.1 1 13.3 1 7.6 1 2.1 8.1.1 12 5.1 15.9.1 23 2.1 23 7.6 23 13.3 14.3 19.1 12 21.2Z'/%3E%3C/svg%3E") center 53% / 54% 54% no-repeat;
+}
+html[data-sbo-platform].sbo-charcoalLiked :is(div,span,picture)[data-sbo-liked-art]:not(x-),
+html[data-sbo-platform].sbo-charcoalLiked .wa-collage.wa-heart {
+  background:var(--sbo-icon-bg) !important;
+  box-shadow:inset 0 0 0 1px var(--sbo-edge);
+}
+html[data-sbo-platform].sbo-charcoalLiked .wa-collage.wa-heart svg {fill:var(--sbo-symbol)}
+html[data-sbo-platform] .main-yourLibraryX-listItem[data-sbo-folder]:not(x-)
+  :is(.Avo4EFdgoNTfpkWOMSfB,[data-encore-id="image"]):where(:not([data-sbo-img])):not(x-),
+html[data-sbo-platform] .wa-bento .wa-tile-icon {
+  background:var(--sbo-icon-bg) !important;
+  color:var(--sbo-symbol) !important;
+}
+html[data-sbo-platform] .main-yourLibraryX-listItem[data-sbo-folder]:not(x-)
+  :is(.Avo4EFdgoNTfpkWOMSfB,[data-encore-id="image"]) svg {
+  color:var(--sbo-symbol) !important;fill:currentColor !important;
+}
+html[data-sbo-platform] [data-wa-list][data-sbo-liked-page][data-sbo-liked-page]:not(x-) {
+  & [data-testid="entity-header"] {
+    --liked-gutter: var(--content-spacing, 24px);
+    padding-inline: 0 !important;
+  }
+  & .main-entityHeader-contentWrapper {
+    background:var(--sbo-liked-bg) !important;
+    border:1px solid var(--sbo-edge);
+    border-radius:var(--sbo-radius,10px);
+    /* Match the inner edges of Spotify's centred .contentSpacing rows. */
+    width:calc(min(100%, var(--content-max-width, 1955px)) - 2 * var(--liked-gutter)) !important;
+    min-width:0 !important;
+    margin:var(--liked-gutter) auto 0 !important;
+    padding:clamp(12px,1.1vw,18px) !important;
+    gap:clamp(14px,1.4vw,22px);
+    box-sizing:border-box;
+  }
+  & .main-entityHeader-headerText > span:first-child {
+    color:var(--sbo-symbol) !important;letter-spacing:.12em;
+    font-size:11px !important;font-weight:700;text-transform:uppercase;
+  }
+  & .main-entityHeader-title * {
+    font-size:clamp(26px,3vw,42px) !important;
+    letter-spacing:-.035em !important;
+  }
+  & [data-testid="action-bar-row"] {
+    border-color:var(--sbo-edge);
+    background:color-mix(in srgb,var(--sbo-ink) 4%,var(--spice-main));
+  }
+  & [data-testid="action-bar-row"] .main-playButton-PlayButton svg {
+    color:var(--sbo-symbol) !important;
+  }
+  & .main-trackList-trackListRow:hover {
+    background-color:color-mix(in srgb,var(--sbo-ink) 8%,var(--spice-main)) !important;
+  }
+  @container main-view-grid-area (max-width:560px) {
+    & .main-entityHeader-imageContainer, & .main-entityHeader-imageContainer img,
+    & .main-entityHeader-imageContainer [data-testid="playlist-image"] {
+      width:80px !important;height:80px !important;min-width:80px !important;
+    }
+  }
+}
+html[data-sbo-home] [data-wa="home-content"] {
+  --home-surface: color-mix(in srgb, var(--spice-main) 96%, var(--spice-text));
+  --home-line: color-mix(in srgb, var(--spice-main) 88%, var(--spice-text));
+  row-gap: 24px !important;
+  padding-top: 10px !important;
+}
+html[data-sbo-home] [data-wa="home-content"] .wa-bento {
+  grid-template-rows: repeat(2,minmax(94px,auto));
+  grid-template-columns: minmax(470px,1.6fr) repeat(var(--wa-cols,3),minmax(0,1fr));
+}
+html[data-sbo-home] .wa-bento .wa-liked {
+  background:var(--sbo-liked-bg) !important;
+  border-color:var(--sbo-edge) !important;
+  padding: 18px;
+  gap: clamp(16px,1.5cqw,28px);
+}
+html[data-sbo-home] .wa-liked .wa-collage {
+  width: clamp(130px,10cqw,162px);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: 0 8px 24px #0004,0 0 0 1px #ffffff15;
+}
+html[data-sbo-home] .wa-liked-t {gap: 6px}
+html[data-sbo-home] .wa-liked-t .wa-k {
+  color: var(--sbo-symbol); letter-spacing: .13em; font-weight: 700;
+}
+html[data-sbo-home] .wa-liked-t b {
+  font-size: clamp(30px,2.5cqw,44px);
+  letter-spacing: -.04em;
+}
+html[data-sbo-home] .wa-liked-t > span {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: color-mix(in srgb,var(--spice-text) 45%,var(--spice-subtext));
+}
+html[data-sbo-home] .wa-liked-btns {margin-top: 12px}
+html[data-sbo-home] .wa-liked-btns .wa-pill:not(.wa-primary) {border-color:#ffffff40}
+html[data-sbo-home] .wa-bento .wa-tile {
+  height: 100%; min-height: 82px; padding: 10px;
+  background: var(--home-surface); outline-color: var(--home-line);
+  outline-offset: -1px;
+}
+html[data-sbo-home] .wa-bento .wa-tile > :is(img,.wa-tile-icon) {
+  width: clamp(54px,4.6cqw,72px); height:auto; aspect-ratio:1; border-radius:6px;
+}
+html[data-sbo-home] .wa-bento .wa-tile-t b {font-size:15px; line-height:1.25}
+html[data-sbo-home] .wa-bento .wa-tile:hover {
+  background: color-mix(in srgb,var(--home-surface) 94%,var(--spice-text));
+}
+html[data-sbo-home] [data-wa="home-content"] > :is(.wa-sec,[data-wa-hsec="shelf"]) {
+  border: 0 !important; padding: 0 !important;
+}
+html[data-sbo-home] [data-wa="home-content"] .wa-sec-head {
+  margin: 0 0 7px; padding: 0 8px; align-items: center; gap: 16px;
+}
+html[data-sbo-home] .wa-sec-head::after {
+  content: ""; flex:1; height:1px; background:var(--home-line);
+}
+html[data-sbo-home] .wa-sec-head small {order:2}
+html[data-sbo-home] [data-wa="home-content"] :is(.wa-sec-head,[data-wa-hsec="shelf"]) h2 {
+  font-size: 21px !important; letter-spacing: -.025em !important;
+}
+html[data-sbo-home] .wa-recents .wa-card {gap:4px; padding-bottom:8px}
+html[data-sbo-home] .wa-recents .wa-card b {margin-top:7px}
+html[data-sbo-home] .wa-recents .wa-card :is(b,span) {padding:0}
+html[data-sbo-home] .wa-recents .wa-card span {
+  display:block; white-space:nowrap; text-overflow:ellipsis;
+}
+html[data-sbo-home] .wa-qp .wa-qp-grid {column-gap: 24px;row-gap:4px}
+html[data-sbo-home] .wa-qp .wa-song {grid-template-columns:46px minmax(0,1fr) auto;gap:12px}
+html[data-sbo-home] .wa-qp .wa-song-img {width:46px;height:46px;border-radius:6px}
+html[data-sbo-home] [data-wa="home-content"] :is(.wa-liked,.wa-tile,.wa-card,.wa-song):focus-visible {
+  outline:2px solid var(--spice-text) !important;outline-offset:-2px;
+}
+@container (max-width:1200px) {
+  html[data-sbo-home] [data-wa="home-content"] .wa-bento {
+    grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto;
+  }
+  html[data-sbo-home] .wa-bento .wa-liked {grid-column:1/-1;grid-row:auto}
+  html[data-sbo-home] .wa-bento .wa-tile {min-height:72px;padding:8px}
+  html[data-sbo-home] .wa-recents .wa-cards {grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@container (max-width:610px) {
+  html[data-sbo-home] .wa-bento .wa-liked {padding:12px;gap:12px}
+  html[data-sbo-home] .wa-liked .wa-collage {width:24cqw}
+  html[data-sbo-home] .wa-liked-t b {font-size:24px}
+  html[data-sbo-home] .wa-liked-btns .wa-pill {padding:0 10px;gap:5px}
+  html[data-sbo-home] .wa-bento .wa-tile {gap:8px}
+  html[data-sbo-home] .wa-bento .wa-tile-t {padding-right:0}
+  html[data-sbo-home] .wa-bento .wa-tile .wa-card-play {left:17px}
+  html[data-sbo-home] .wa-qp .wa-qp-grid {grid-template-columns:1fr;grid-template-rows:auto;grid-auto-flow:row}
+}
+@container (max-width:400px) {
+  html[data-sbo-home] [data-wa="home-content"] .wa-bento {grid-template-columns:1fr}
+  html[data-sbo-home] .wa-sec-head small {display:none}
+}
+
+html[data-sbo-platform] .Root__main-view :is([data-wa-list],[data-testid="playlist-page"])
+  .main-trackList-trackListRowGrid:has(> .main-trackList-rowSectionIndex) {
+  padding-inline-start: 22px !important;
+}
+html[data-sbo-platform] .Root__main-view :is([data-wa-list],[data-testid="playlist-page"])
+  .main-trackList-rowSectionIndex {
+  justify-self: stretch !important;
+  justify-content: center !important;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+html[data-sbo-platform] .Root__main-view :is([data-wa-list],[data-testid="playlist-page"])
+  .main-trackList-rowSectionIndex .main-trackList-number {
+  position: absolute;
+  inset: 50% auto auto 50% !important;
+  transform: translate(-50%,-50%);
+  width: max-content;
+  white-space: nowrap;
+  font-size: 13px !important;
+  line-height: 16px !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: center;
+}

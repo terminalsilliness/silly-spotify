@@ -1,0 +1,47 @@
+/* Shared by Graphite and Obsidian: how the palette is applied to panels, bars and Home. */
+html:root :is(.encore-bright-accent-set,.encore-positive-set) {
+  --background-highlight: var(--sbo-accent-hover) !important;
+  --background-press: var(--sbo-accent-press) !important;
+}
+html:root :is(.Root__nav-bar,.Root__right-sidebar,.Root__now-playing-bar) {
+  --spice-main: var(--spice-sidebar);
+  --spice-rgb-main: var(--spice-rgb-sidebar);
+  background-color: var(--spice-sidebar) !important;
+}
+/* Library and Now Playing each paint their own inner layers. Keep
+   the surface local so cover art, controls and lyric text stay intact. */
+html:root :is(.Root__nav-bar,.Root__right-sidebar) {
+  --sbo-panel-fill: color-mix(in srgb,var(--spice-sidebar) 98%,var(--spice-text));
+  --spice-main: var(--sbo-panel-fill);
+  --background-base: var(--sbo-panel-fill);
+  background:var(--sbo-panel-fill) !important;
+}
+html:root .Root__nav-bar :is(.main-yourLibraryX-entryPoints,
+    .main-yourLibraryX-libraryContainer,.main-yourLibraryX-header,
+    .main-yourLibraryX-libraryItemContainer,.main-yourLibraryX-libraryRootlist),
+html:root .Root__right-sidebar :is(.Root__right-sidebar-overlayWrapper,
+    .Root__right-sidebar-peekContent,.main-nowPlayingView-container,
+    .main-nowPlayingView-container aside,.main-nowPlayingView-container aside > div,
+    .main-nowPlayingView-mainContainerV2,.main-nowPlayingView-panel,
+    #SpicyLyricsNPVCard,.spicy-dynamic-bg-in-this) {
+  --background-base: var(--sbo-panel-fill);
+  background:var(--sbo-panel-fill) !important;
+}
+html:root .Root__nav-bar .main-yourLibraryX-entryPoints,
+html:root .Root__right-sidebar {
+  border-color:var(--spice-misc) !important;
+}
+html:root:not(.sbo-sharp) :is(.Root__main-view,.Root__right-sidebar,.main-yourLibraryX-entryPoints,
+    .Root__now-playing-bar,.main-globalNav-searchContainer,.wa-liked,.wa-tile) {
+  border-radius: 6px !important;
+}
+html:root [data-wa="home-content"] :is([data-wa-hsec],.wa-sec) {
+  border: 0 !important;
+  border-top: 1px solid var(--spice-misc) !important;
+  border-radius: 0 !important;
+  padding-top: 16px !important;
+}
+html:root [data-wa="home-content"] .main-card-card { border-color: transparent !important; }
+html:root :is(.wa-liked,.wa-tile):not(:hover) { background-color: var(--spice-sidebar); }
+html:root .wa-tile:not(:focus-visible) { outline: none; }
+html:root .wa-liked { border-color: transparent; }

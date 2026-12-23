@@ -4,7 +4,6 @@
   "preview": "images/preview.png",
   "readme": "README.md",
   "usercss": "user.css",
-  "schemes": "color.ini",
   "include": [
     "https://raw.githubusercontent.com/terminalsilliness/silly-spotify/main/reworked-spotify.js"
   ],
