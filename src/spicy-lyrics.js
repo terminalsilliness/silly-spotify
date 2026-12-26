@@ -3084,7 +3084,7 @@ function spicyExtrasOn() {
   border: 1px solid var(--spice-misc, #7c7c7c); border-radius: 6px; background: var(--spice-main, #121212); color: var(--spice-text, #fff);
 }
 .lyrics-card-hint { min-height: 28px; line-height: 28px; }
-@container (max-width: 900px) {
+@container (max-width: 600px) {
   .lyrics-card-line { flex-wrap: wrap; }
   .lyrics-card-tools { width: 100%; justify-content: flex-end; padding-bottom: 6px; }
 }
