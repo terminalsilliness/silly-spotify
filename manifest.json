@@ -1,6 +1,6 @@
 {
   "name": "Silly Spotify",
-  "description": "A minimal, outlined dark theme for Windows and macOS with 13 colour presets, a redesigned Home, artist, playlist, album and profile pages, optional Last.fm stats and Wikipedia artist pages",
+  "description": "A minimal, outlined dark theme for Windows and macOS with 13 colour presets, a redesigned Home, artist, playlist, album and profile pages, Wikipedia artist pages and optional Spicy Lyrics extras",
   "preview": "images/preview.png",
   "readme": "README.md",
   "usercss": "user.css",
@@ -17,7 +17,7 @@
     "dark",
     "minimal",
     "outline",
-    "last.fm",
+    "lyrics",
     "wikipedia"
   ]
 }

@@ -65,8 +65,7 @@ html[data-sbo-platform].sbo-charcoalLiked .wa-collage.wa-heart {
 }
 html[data-sbo-platform].sbo-charcoalLiked .wa-collage.wa-heart svg {fill:var(--sbo-symbol)}
 html[data-sbo-platform] .main-yourLibraryX-listItem[data-sbo-folder]:not(x-)
-  :is(.Avo4EFdgoNTfpkWOMSfB,[data-encore-id="image"]):where(:not([data-sbo-img])):not(x-),
-html[data-sbo-platform] .wa-bento .wa-tile-icon {
+  :is(.Avo4EFdgoNTfpkWOMSfB,[data-encore-id="image"]):where(:not([data-sbo-img])):not(x-) {
   background:var(--sbo-icon-bg) !important;
   color:var(--sbo-symbol) !important;
 }
@@ -157,7 +156,7 @@ html[data-sbo-home] .wa-bento .wa-tile {
   background: var(--home-surface); outline-color: var(--home-line);
   outline-offset: -1px;
 }
-html[data-sbo-home] .wa-bento .wa-tile > :is(img,.wa-tile-icon) {
+html[data-sbo-home] .wa-bento .wa-tile > img {
   width: clamp(54px,4.6cqw,72px); height:auto; aspect-ratio:1; border-radius:6px;
 }
 html[data-sbo-home] .wa-bento .wa-tile-t b {font-size:15px; line-height:1.25}

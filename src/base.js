@@ -1,12 +1,14 @@
 // Reworked Spotify: the script half of the theme (loaded by Marketplace via
 // "include" in manifest.json). Spicetify themes are CSS only, so everything
-// that needs code lives here. Two parts:
+// that needs code lives here. Three parts:
 //
 //  1. The Subtle Outline base: top bar layout, the paintbrush button and its
 //     live settings panel.
 //  2. The rework: artist, playlist/album, profile and home page layouts, the
 //     Wikipedia panel, themed menus, the black-and-white DJ, and the extra
-//     settings in the paintbrush panel (Home, Artist page).
+//     settings in the paintbrush panel (Home, Artist page, Spicy Lyrics).
+//  3. Spicy Lyrics extras: lyrics from Spotify and LRCLIB when Spicy Lyrics has
+//     none, and the Lyrics card with its editor. A switch in the settings.
 //
 // ===================== Part 1: Subtle Outline base =====================
 //
@@ -219,7 +221,7 @@
     }
     /* Browse lives inside the search bar's icon area, whose transform would
        otherwise trap the fixed positioning below. */
-    .main-globalNav-searchInputSection .e-10860-form-input-icon__icon--trailing {
+    .main-globalNav-searchInputSection [class*="-form-input-icon__icon--trailing"] {
       transform: none !important;
       top: 0 !important;
       bottom: 0 !important;
@@ -763,6 +765,8 @@
   const titleCache = new Map();
 
   // ---------- styles ----------
+  // Spotify numbers some of its class names (e-101111-card-title) and changes the number
+  // in updates, so those are matched by the rest: [class*="-card-title"].
   const css = `
 .Root__main-view.wa-panel-open{isolation:isolate}
 .wa-panel{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--spice-main,#0f0f11);border-radius:inherit;color:var(--spice-subtext,#b3b3b3);font-family:inherit;container-type:inline-size;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}
@@ -1345,12 +1349,15 @@
   const SETTINGS_KEY = "wikiAbout:settings";
   const settings = (() => {
     try {
-      return Object.assign({ extras: false, quickPicks: true, homeRows: "3", lastfm: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
+      return Object.assign({ extras: false, quickPicks: true, homeRows: "3", spicyLyrics: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
     } catch {
-      return { extras: false, quickPicks: true, homeRows: "3", lastfm: true };
+      return { extras: false, quickPicks: true, homeRows: "3", spicyLyrics: true };
     }
   })();
-  const applySettings = () => document.documentElement.classList.toggle("wa-extras", !!settings.extras);
+  const applySettings = () => {
+    document.documentElement.classList.toggle("wa-extras", !!settings.extras);
+    window.dispatchEvent(new Event("wa-spicy")); // part 3 reads its setting again
+  };
   applySettings();
 
   const pageCss = `
@@ -1512,10 +1519,10 @@ html:not(.wa-extras) [data-wa="content"] [data-wa-sec]:not([data-wa-sec="popular
 [data-wa-shelf] .main-gridContainer-gridContainer > * > :not(.main-card-imageContainer) > *{padding:0 !important;gap:0 !important;width:auto !important;min-height:0 !important}
 [data-wa-shelf] .main-gridContainer-gridContainer > * > :not(.main-card-imageContainer),[data-wa-shelf] .main-gridContainer-gridContainer > * > :not(.main-card-imageContainer) *{min-width:0 !important;max-width:100% !important}
 [data-wa-shelf] .main-gridContainer-gridContainer > * > :not(.main-card-imageContainer),[data-wa-shelf] .main-gridContainer-gridContainer > * > :not(.main-card-imageContainer) > *{overflow:hidden !important}
-[data-wa-shelf] .e-10860-line-clamp{-webkit-line-clamp:1 !important;line-clamp:1 !important}
-[data-wa-shelf] .e-10860-card-title,[data-wa-shelf] .e-10860-card-title *{font-size:14px !important;line-height:1.3 !important}
-[data-wa-shelf] .e-10860-card-title ~ *,[data-wa-shelf] a + div{display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;font-size:12px !important;line-height:1.3 !important;margin:0 !important;min-height:0 !important}
-[data-wa-shelf] .e-10860-card-title ~ * *,[data-wa-shelf] a + div *{display:inline !important;white-space:nowrap !important;font-size:12px !important;line-height:1.3 !important}
+[data-wa-shelf] [class*="-line-clamp"]{-webkit-line-clamp:1 !important;line-clamp:1 !important}
+[data-wa-shelf] [class*="-card-title"],[data-wa-shelf] [class*="-card-title"] *{font-size:14px !important;line-height:1.3 !important}
+[data-wa-shelf] [class*="-card-title"] ~ *,[data-wa-shelf] a + div{display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;font-size:12px !important;line-height:1.3 !important;margin:0 !important;min-height:0 !important}
+[data-wa-shelf] [class*="-card-title"] ~ * *,[data-wa-shelf] a + div *{display:inline !important;white-space:nowrap !important;font-size:12px !important;line-height:1.3 !important}
 
 /* our discography: every release, filterable and searchable down to songs */
 .wa-disco{grid-column:1 / -1;min-width:0}
@@ -1547,7 +1554,9 @@ html:not(.wa-extras) [data-wa="content"] [data-wa-sec]:not([data-wa-sec="popular
 .wa-row-play svg{width:14px;height:14px;fill:currentColor}
 
 /* setting rows added to the theme's paintbrush panel */
-.wa-settings-note{font-size:12px;opacity:.7}
+.wa-set-btn{flex:none;border:1px solid var(--spice-misc,#2a2930);border-radius:999px;background:transparent;color:var(--spice-text,#fff);padding:6px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wa-set-btns{display:flex;flex:none;gap:8px}
+.wa-set-btn:hover{border-color:var(--spice-text,#fff)}
 `;
   const pageStyle = document.createElement("style");
   pageStyle.id = "wiki-about-artist-page";
@@ -2139,7 +2148,7 @@ html:not(.wa-extras) [data-wa="content"] [data-wa-sec]:not([data-wa-sec="popular
 [data-wa-list] [data-wa="chips"] [aria-selected="true"] span,[data-wa-list] [data-wa="chips"] [aria-checked="true"] span{background:var(--spice-text,#fff) !important;color:var(--spice-main,#0f0f11) !important;border-color:var(--spice-text,#fff) !important}
 [data-wa-list] [data-wa="chips"] svg{width:12px !important;height:12px !important}
 [data-wa-list] [data-wa="chips"] button > span{display:inline-flex !important;align-items:center !important;gap:5px !important}
-[data-wa-list] [data-wa="chips"] .e-10860-button__icon-wrapper{position:static !important;inset:auto !important;transform:none !important;margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;width:12px !important;height:12px !important}
+[data-wa-list] [data-wa="chips"] [class*="-button__icon-wrapper"]{position:static !important;inset:auto !important;transform:none !important;margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;width:12px !important;height:12px !important}
 
 /* track list + Recommended in outlined boxes */
 [data-wa-list] [data-wa="tracks"]{border:1px solid var(--spice-misc,#2a2930);border-radius:10px;padding:0 4px 4px;margin-bottom:8px !important}
@@ -2232,12 +2241,12 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
 .main-nowPlayingView-container .main-nowPlayingView-aboutArtist button:hover{background:rgba(255,255,255,.07) !important;transform:none !important}
 .main-nowPlayingView-container .main-nowPlayingView-aboutArtist button > span{background:transparent !important;color:inherit !important}
 .main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) h2{font-size:16px !important;font-weight:700 !important;color:var(--spice-text,#fff) !important}
-.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) .e-10860-legacy-button-secondary,
+.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [class*="-legacy-button-secondary"],
 .main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) button[class*="secondary"]{border:1px solid var(--spice-misc,#2a2930) !important;background:transparent !important;color:var(--spice-text,#fff) !important;box-shadow:none !important;font-size:12px !important}
-.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) .e-10860-legacy-button-secondary:hover{background:rgba(255,255,255,.07) !important;transform:none !important}
+.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [class*="-legacy-button-secondary"]:hover{background:rgba(255,255,255,.07) !important;transform:none !important}
 .main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) button[class*="tertiary"]:not([aria-label]) ,.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) a[href*="queue"]{color:var(--spice-subtext,#b3b3b3) !important;font-size:12px !important}
-.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [role="row"],.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) .e-10860-legacy-box--interactive{border-radius:8px !important}
-.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) .e-10860-legacy-box--interactive:hover{background:rgba(255,255,255,.06) !important}
+.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [role="row"],.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [class*="-legacy-box--interactive"]{border-radius:8px !important}
+.main-nowPlayingView-container :is(section,.main-nowPlayingView-section):not(#SpicyLyricsNPVCard *) [class*="-legacy-box--interactive"]:hover{background:rgba(255,255,255,.06) !important}
 `;
   const npvStyle = document.createElement("style");
   npvStyle.id = "wiki-about-npv";
@@ -2337,8 +2346,8 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
 [data-wa-profile] [data-wa="profile-content"] > section > :first-child p{font-size:12px !important}
 [data-wa-profile] [data-wa="profile-content"] .main-gridContainer-gridContainer{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(172px,1fr)) !important;grid-template-rows:auto !important;grid-auto-rows:0 !important;row-gap:0 !important;column-gap:8px !important;overflow:hidden !important;padding:0 !important;margin:0 !important;width:auto !important}
 [data-wa-profile] [data-wa="profile-content"] .main-gridContainer-gridContainer > *{overflow:hidden !important;min-width:0 !important}
-[data-wa-profile] [data-wa="profile-content"] .e-10860-legacy-box--interactive{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:12px !important;padding:8px 8px 12px !important;gap:12px !important}
-[data-wa-profile] [data-wa="profile-content"] .e-10860-legacy-box--interactive:hover{background:rgba(255,255,255,.06) !important}
+[data-wa-profile] [data-wa="profile-content"] [class*="-legacy-box--interactive"]{border:0 !important;background:transparent !important;box-shadow:none !important;border-radius:12px !important;padding:8px 8px 12px !important;gap:12px !important}
+[data-wa-profile] [data-wa="profile-content"] [class*="-legacy-box--interactive"]:hover{background:rgba(255,255,255,.06) !important}
 [data-wa-profile] [data-wa="profile-content"] .main-card-imageContainer{width:100% !important;aspect-ratio:1 !important;height:auto !important;margin:0 !important;padding:0 !important}
 [data-wa-profile] [data-wa="profile-content"] .main-card-imageContainer > :first-child{width:100% !important;height:100% !important;padding:0 !important;box-shadow:none !important;border-radius:10px !important;overflow:hidden}
 [data-wa-profile] [data-wa="profile-content"] .main-card-imageContainer img{position:absolute;inset:0;width:100% !important;height:100% !important;object-fit:cover}
@@ -2346,8 +2355,8 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
 [data-wa-profile] [data-wa="profile-content"] .main-card-PlayButtonContainer button > span{background:var(--spice-text,#fff) !important;color:var(--spice-main,#0f0f11) !important}
 [data-wa-profile] [data-wa="profile-content"] .main-card-PlayButtonContainer svg{fill:var(--spice-main,#0f0f11) !important}
 [data-wa-profile] [data-wa="profile-content"] .main-cardImage-circular ~ .main-card-PlayButtonContainer{top:4px !important;bottom:auto !important;right:4px !important}
-[data-wa-profile] [data-wa="profile-content"] .e-10860-card-title,[data-wa-profile] [data-wa="profile-content"] .e-10860-card-title *{font-size:15px !important;font-weight:700 !important}
-[data-wa-profile] [data-wa="profile-content"] .e-10860-card__column > :not(:first-child) *{font-size:13px !important;color:var(--spice-subtext,#b3b3b3) !important}
+[data-wa-profile] [data-wa="profile-content"] [class*="-card-title"],[data-wa-profile] [data-wa="profile-content"] [class*="-card-title"] *{font-size:15px !important;font-weight:700 !important}
+[data-wa-profile] [data-wa="profile-content"] [class*="-card__column"] > :not(:first-child) *{font-size:13px !important;color:var(--spice-subtext,#b3b3b3) !important}
 `;
   const profileStyle = document.createElement("style");
   profileStyle.id = "wiki-about-profile";
@@ -2494,9 +2503,7 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
 
 .wa-tile{position:relative;display:flex;align-items:center;gap:12px;height:76px;border-radius:10px;background:transparent;outline:1px solid var(--spice-misc,#2a2930);outline-offset:-1px;overflow:hidden;cursor:pointer;min-width:0;transition:background .15s;color:inherit;border:0;padding:0;text-align:left;font:inherit}
 .wa-tile:hover{background:rgba(255,255,255,.06)}
-.wa-tile > img,.wa-tile > .wa-tile-icon{width:76px;height:76px;flex:none;object-fit:cover;background:var(--spice-misc,#2a2930)}
-.wa-tile-icon{display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03)) !important;color:var(--spice-text,#fff)}
-.wa-tile-icon svg{width:40px;height:40px;fill:none}
+.wa-tile > img{width:76px;height:76px;flex:none;object-fit:cover;background:var(--spice-misc,#2a2930)}
 .wa-tile-t{min-width:0;flex:1;padding-right:48px}
 .wa-tile-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3;font-weight:700;color:var(--spice-text,#fff)}
 .wa-tile-t span{display:block;font-size:12px;color:var(--spice-subtext,#b3b3b3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2509,31 +2516,32 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
 
 /* Jump back in / Made For / rows: cards */
 [data-wa-hsec="shelf"] .search-searchCategory-contentArea{height:auto !important;overflow:visible !important;padding:0 !important;margin:0 !important;width:auto !important}
-[data-wa-hsec="shelf"] .search-searchCategory-categoryGrid{display:block !important;overflow:visible !important;width:auto !important;height:auto !important;mask-image:none !important;-webkit-mask-image:none !important}
+[data-wa-hsec="shelf"] .search-searchCategory-categoryGrid{display:block !important;white-space:normal !important;overflow:visible !important;width:auto !important;height:auto !important;mask-image:none !important;-webkit-mask-image:none !important}
 [data-wa-hsec="shelf"] .search-searchCategory-categoryGrid > *{width:auto !important;transform:none !important}
 [data-wa-hsec="shelf"] .search-searchCategory-carousel{display:none !important}
 [data-wa-hsec] [data-wa="hgrid"]{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(172px,1fr)) !important;grid-template-rows:auto !important;grid-auto-rows:0 !important;grid-auto-flow:row !important;grid-auto-columns:auto !important;row-gap:0 !important;column-gap:8px !important;width:auto !important;transform:none !important;overflow:hidden !important;padding:0 !important;margin:0 !important}
 [data-wa-hrole="recents"] [data-wa="hgrid"]{grid-template-columns:repeat(auto-fill,minmax(200px,1fr)) !important}
 [data-wa-hsec] [data-wa="hgrid"] > *{overflow:hidden !important}
 [data-wa-hsec] [data-wa="hgrid"] > *,[data-wa-hsec] [data-wa="hgrid"] > * > *,[data-wa-hsec] [data-wa="hgrid"] > * > * > *{width:auto !important;height:auto !important;min-width:0 !important;padding:0 !important;margin:0 !important}
-[data-wa-hsec] .e-10860-legacy-box--interactive:not(a){display:flex !important;flex-direction:column !important;gap:12px !important;padding:8px 8px 12px !important;margin:0 !important;min-height:0 !important;height:auto !important;width:auto !important;border:0 !important;border-radius:12px !important;background:transparent !important;box-shadow:none !important;transition:background .15s}
-[data-wa-hsec] .e-10860-legacy-box--interactive:not(a):hover{background:rgba(255,255,255,.06) !important}
+[data-wa-hsec] [class*="-legacy-box--interactive"]:not(a){display:flex !important;flex-direction:column !important;gap:12px !important;padding:8px 8px 12px !important;margin:0 !important;min-height:0 !important;height:auto !important;width:auto !important;border:0 !important;border-radius:12px !important;background:transparent !important;box-shadow:none !important;transition:background .15s}
+[data-wa-hsec] [class*="-legacy-box--interactive"]:not(a):hover{background:rgba(255,255,255,.06) !important}
 [data-wa-hsec] .main-card-imageContainer{width:100% !important;height:auto !important;aspect-ratio:1 !important;min-width:0 !important;margin:0 !important;padding:0 !important;position:relative !important}
 [data-wa-hsec] .main-card-imageContainer > :first-child{width:100% !important;height:100% !important;padding:0 !important;border-radius:10px !important;box-shadow:none !important;overflow:hidden}
 [data-wa-hsec] .main-card-imageContainer img{width:100% !important;height:100% !important;object-fit:cover;border-radius:10px}
-[data-wa-hsec] .main-cardImage-circular,[data-wa-hsec] .main-cardImage-circular img{border-radius:50% !important}
+[data-wa-hsec] .main-card-imageContainer > .main-cardImage-circular,[data-wa-hsec] .main-cardImage-circular img{border-radius:50% !important}
 [data-wa-hsec] .main-card-PlayButtonContainer{right:10px !important;bottom:10px !important;width:44px !important;height:44px !important}
 [data-wa-hsec] .main-card-PlayButtonContainer button,[data-wa-hsec] .main-card-PlayButtonContainer button > span{width:44px !important;height:44px !important;min-block-size:0 !important;inline-size:44px !important;block-size:44px !important}
 [data-wa-hsec] .main-card-PlayButtonContainer button > span{background:var(--spice-text,#fff) !important;color:var(--spice-main,#0f0f11) !important;box-shadow:0 6px 16px rgba(0,0,0,.45) !important}
 [data-wa-hsec] .main-card-PlayButtonContainer svg{width:16px !important;height:16px !important;fill:var(--spice-main,#0f0f11) !important}
-[data-wa-hsec] .e-10860-card__main{min-width:0 !important;width:auto !important;padding:0 4px !important;margin:0 !important;overflow:hidden !important}
-[data-wa-hsec] .e-10860-card__main *{min-width:0 !important;max-width:100% !important}
-[data-wa-hsec] .e-10860-card__column{padding:0 !important;gap:3px !important;width:auto !important;overflow:hidden !important}
-[data-wa-hsec] .e-10860-card-title *{opacity:1 !important;visibility:visible !important}
-[data-wa-hsec] .e-10860-card__column > a,[data-wa-hsec] .e-10860-card__column > a > .e-10860-card-title{display:block !important;height:auto !important;max-height:none !important;position:static !important;clip:auto !important;clip-path:none !important;opacity:1 !important;overflow:hidden !important;white-space:nowrap !important;text-overflow:ellipsis !important}
-[data-wa-hsec] .e-10860-card-title,[data-wa-hsec] .e-10860-card-title *{font-size:15px !important;font-weight:700 !important;line-height:1.35 !important;-webkit-line-clamp:1 !important}
-[data-wa-hsec] .e-10860-card__column > :not(:first-child),[data-wa-hsec] .e-10860-card__column > :not(:first-child) *{font-size:13px !important;line-height:1.4 !important;color:var(--spice-subtext,#b3b3b3)}
-[data-wa-hsec] .e-10860-card__column > :not(:first-child) .e-10860-line-clamp{-webkit-line-clamp:2 !important;line-clamp:2 !important}
+[data-wa-hsec] [class*="-card__main"]{min-width:0 !important;width:auto !important;padding:0 4px !important;margin:0 !important;overflow:hidden !important}
+[data-wa-hsec] [class*="-card__main"] *{min-width:0 !important;max-width:100% !important}
+[data-wa-hsec] [class*="-card__column"]{padding:0 !important;gap:3px !important;width:auto !important;overflow:hidden !important}
+[data-wa-hsec] [class*="-card-title"] *{opacity:1 !important;visibility:visible !important}
+[data-wa-hsec] [class*="-card__column"] > a,[data-wa-hsec] [class*="-card__column"] > a > [class*="-card-title"]{display:block !important;height:auto !important;max-height:none !important;position:static !important;clip:auto !important;clip-path:none !important;opacity:1 !important;overflow:hidden !important;white-space:nowrap !important;text-overflow:ellipsis !important}
+[data-wa-hsec] [class*="-card-title"],[data-wa-hsec] [class*="-card-title"] *{font-size:15px !important;font-weight:700 !important;line-height:1.35 !important;-webkit-line-clamp:1 !important}
+[data-wa-hsec] [class*="-card-title"] [class*="-line-clamp"]{display:block !important;overflow:hidden !important;text-overflow:ellipsis !important}
+[data-wa-hsec] [class*="-card__column"] > :not(:first-child),[data-wa-hsec] [class*="-card__column"] > :not(:first-child) *{font-size:13px !important;line-height:1.4 !important;color:var(--spice-subtext,#b3b3b3)}
+[data-wa-hsec] [class*="-card__column"] > :not(:first-child) [class*="-line-clamp"]{-webkit-line-clamp:2 !important;line-clamp:2 !important}
 
 /* New release beside Made For */
 [data-wa-hsec="release"]{flex:0 1 400px !important;align-self:start}
@@ -2831,7 +2839,7 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
     if (box) box.dataset.filter = homeFilter;
     const items = [];
     for (const c of src) {
-      const head = c.querySelector(".e-10860-legacy-box > header");
+      const head = c.querySelector('[class*="-legacy-box"] > header');
       const a = head && head.querySelector("a[href]");
       if (!a) continue;
       const img = head.querySelector("img");
@@ -2997,296 +3005,6 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
   });
   rememberSong();
 
-  // ---------- Last.fm: "Your week" on Home ----------
-  // Uses Last.fm's API (user.getRecentTracks) with the username and API key
-  // entered in the paintbrush settings. One set of requests at most every 30
-  // minutes, only while Home is open; the result is cached in localStorage.
-  // Shows: scrobbles vs the 7 days before, top artist, top track, busiest
-  // hour, scrobbles per day (this week vs last) and a 24-hour listening clock.
-  const LASTFM_KEY = "wikiAbout:lastfm"; // { user, key } (kept by "Reset to defaults")
-  const LASTFM_CACHE = "wikiAbout:lastfmCache";
-  const LASTFM_TTL = 30 * 60 * 1000;
-  const lastfmCreds = () => {
-    try {
-      return JSON.parse(localStorage.getItem(LASTFM_KEY) || "{}");
-    } catch {
-      return {};
-    }
-  };
-  const lfCss = `
-[data-wa="home-content"] > .wa-lf{order:-10 !important}
-.wa-lf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 6px}
-.wa-lf-stat{border:1px solid var(--spice-misc,#2a2930);border-radius:10px;padding:10px 12px;min-width:0;display:flex;gap:10px;align-items:center}
-.wa-lf-stat img{width:40px;height:40px;border-radius:4px;object-fit:cover;flex:none;background:var(--spice-misc,#2a2930)}
-.wa-lf-stat > div{min-width:0}
-.wa-lf-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--spice-subtext,#b3b3b3)}
-.wa-lf-v{font-size:20px;font-weight:700;color:var(--spice-text,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.wa-lf-v.wa-small{font-size:15px}
-.wa-lf-s{font-size:12px;color:var(--spice-subtext,#b3b3b3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wa-lf-up{color:var(--spice-button-active,#1ed760)}
-.wa-lf-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:8px 6px 0}
-.wa-lf-chart{border:1px solid var(--spice-misc,#2a2930);border-radius:10px;padding:10px 12px 8px;min-width:0}
-.wa-lf-chart h3{font-size:13px;font-weight:700;color:var(--spice-text,#fff);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
-.wa-lf-chart h3 span{font-weight:400;font-size:12px;color:var(--spice-subtext,#b3b3b3);display:flex;gap:10px;align-items:center}
-.wa-lf-chart h3 i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
-.wa-lf-chart svg{display:block;width:100%;height:100px;overflow:visible}
-.wa-lf-labels{display:grid;font-size:10px;color:var(--spice-subtext,#b3b3b3);margin-top:4px;text-align:center}
-.wa-lf-labels span{white-space:nowrap}
-.wa-lf-chart .wa-now{fill:var(--spice-text,#fff)}
-.wa-lf-chart .wa-prev{fill:var(--spice-subtext,#b3b3b3);opacity:.35}
-.wa-lf-chart .wa-peak{fill:var(--spice-text,#fff)}
-.wa-lf-chart .wa-hour{fill:var(--spice-subtext,#b3b3b3);opacity:.55}
-.wa-lf-chart rect:hover{opacity:.8}
-.wa-lf-note{padding:4px 6px 2px;font-size:13px;color:var(--spice-subtext,#b3b3b3);line-height:1.5}
-.wa-lf-note b{color:var(--spice-text,#fff)}
-.wa-lf-note button{font:inherit;font-size:12px;font-weight:700;margin-left:8px;padding:3px 12px;border-radius:999px;border:1px solid var(--spice-misc,#2a2930);background:transparent;color:var(--spice-text,#fff);cursor:pointer}
-.wa-lf-note button:hover{background:rgba(255,255,255,.07)}
-[data-wa="home-content"]:is([data-wa-filter="podcasts"],[data-wa-filter="audiobooks"]) > .wa-lf{display:none !important}
-@container (max-width: 1000px){ .wa-lf-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .wa-lf-charts{grid-template-columns:minmax(0,1fr)} }
-.wa-lf-input{font:inherit;font-size:12px;width:220px;padding:6px 10px;border-radius:8px;border:1px solid var(--spice-misc,#2a2930);background:transparent;color:var(--spice-text,#fff)}
-.wa-lf-input:focus{outline:none;border-color:var(--spice-subtext,#b3b3b3)}
-`;
-  const lfStyle = document.createElement("style");
-  lfStyle.id = "wiki-about-lastfm";
-  lfStyle.textContent = lfCss;
-  document.head.appendChild(lfStyle);
-
-  let lfLoading = null;
-  async function lastfmData(force) {
-    const { user, key } = lastfmCreds();
-    if (!user || !key) return { error: "setup" };
-    try {
-      const c = JSON.parse(localStorage.getItem(LASTFM_CACHE) || "null");
-      if (!force && c && c.user === user && Date.now() - c.at < LASTFM_TTL) return c.data;
-    } catch {
-      // no usable cache
-    }
-    if (lfLoading) return lfLoading;
-    lfLoading = (async () => {
-      const now = Math.floor(Date.now() / 1000);
-      const from = now - 14 * 86400;
-      const tracks = [];
-      for (let page = 1; page <= 8; page++) {
-        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&format=json&limit=200&extended=0&user=${encodeURIComponent(user)}&api_key=${encodeURIComponent(key)}&from=${from}&to=${now}&page=${page}`;
-        const r = await fetch(url);
-        const j = await r.json().catch(() => ({}));
-        if (j.error) return { error: j.error === 10 || j.error === 26 ? "key" : j.error === 6 ? "user" : "api", message: j.message };
-        const rt = j.recenttracks || {};
-        for (const t of [].concat(rt.track || [])) {
-          if (!t.date) continue; // the song playing right now
-          const img = (t.image || []).find((i) => i.size === "large") || (t.image || [])[0];
-          tracks.push({ ts: +t.date.uts, name: t.name, artist: (t.artist && (t.artist["#text"] || t.artist.name)) || "", album: (t.album && t.album["#text"]) || "", img: img && img["#text"] });
-        }
-        const attr = rt["@attr"] || {};
-        if (page >= +attr.totalPages) break;
-      }
-      const data = summarise(tracks, now);
-      try {
-        localStorage.setItem(LASTFM_CACHE, JSON.stringify({ user, at: Date.now(), data }));
-      } catch {
-        // shown without caching
-      }
-      return data;
-    })()
-      .catch(() => ({ error: "network" }))
-      .finally(() => (lfLoading = null));
-    return lfLoading;
-  }
-
-  // last 7 days vs the 7 before, by local calendar day
-  function summarise(tracks, now) {
-    const day0 = new Date();
-    day0.setHours(0, 0, 0, 0);
-    const startThis = day0.getTime() / 1000 - 6 * 86400; // today and the 6 days before
-    const startPrev = startThis - 7 * 86400;
-    const days = Array.from({ length: 7 }, (_, i) => ({ label: new Date((startThis + i * 86400) * 1000).toLocaleDateString(undefined, { weekday: "short" }), now: 0, prev: 0 }));
-    const hours = Array(24).fill(0);
-    const count = (map, k) => map.set(k, (map.get(k) || 0) + 1);
-    const artists = new Map();
-    const songs = new Map();
-    const imgs = new Map();
-    let total = 0;
-    let prevTotal = 0;
-    for (const t of tracks) {
-      if (t.ts >= startThis && t.ts <= now) {
-        total++;
-        days[Math.min(6, Math.floor((t.ts - startThis) / 86400))].now++;
-        hours[new Date(t.ts * 1000).getHours()]++;
-        count(artists, t.artist);
-        const sk = `${t.name}\u0000${t.artist}`;
-        count(songs, sk);
-        if (t.img && !imgs.has(sk)) imgs.set(sk, t.img);
-      } else if (t.ts >= startPrev && t.ts < startThis) {
-        prevTotal++;
-        days[Math.min(6, Math.floor((t.ts - startPrev) / 86400))].prev++;
-      }
-    }
-    const top = (m) => [...m.entries()].sort((a, b) => b[1] - a[1])[0] || null;
-    const ta = top(artists);
-    const ts = top(songs);
-    const peak = hours.indexOf(Math.max(...hours));
-    return {
-      total,
-      prevTotal,
-      days,
-      hours,
-      topArtist: ta && { name: ta[0], count: ta[1] },
-      topSong: ts && { name: ts[0].split("\u0000")[0], artist: ts[0].split("\u0000")[1], count: ts[1], img: imgs.get(ts[0]) },
-      peakHour: total ? peak : null,
-      peakCount: total ? hours[peak] : 0,
-      artistsCount: artists.size,
-    };
-  }
-
-  const hourLabel = (h) => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" });
-  const SVGNS = "http://www.w3.org/2000/svg";
-  const svgEl = (tag, attrs) => {
-    const e = document.createElementNS(SVGNS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    return e;
-  };
-
-  function dailyChart(days) {
-    const W = 420, H = 100, base = 100, top = 4;
-    const max = Math.max(1, ...days.flatMap((d) => [d.now, d.prev]));
-    const s = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img", "aria-label": "Scrobbles per day, this week and last week" });
-    const slot = W / 7, bw = Math.min(18, slot / 3.2);
-    days.forEach((d, i) => {
-      const cx = slot * i + slot / 2;
-      for (const [v, cls, dx, who] of [[d.prev, "wa-prev", -bw / 2 - 1, "last week"], [d.now, "wa-now", bw / 2 + 1, "this week"]]) {
-        const h = Math.max(v ? 2 : 0, ((base - top) * v) / max);
-        const r = svgEl("rect", { x: cx + dx - bw / 2, y: base - h, width: bw, height: h, rx: 2, class: cls });
-        const tt = svgEl("title", {});
-        tt.textContent = `${d.label}, ${who}: ${v} scrobbles`;
-        r.append(tt);
-        s.append(r);
-      }
-    });
-    return s;
-  }
-
-  function clockChart(hours) {
-    const W = 560, H = 100, base = 100, top = 4;
-    const max = Math.max(1, ...hours);
-    const peak = hours.indexOf(max);
-    const s = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", role: "img", "aria-label": "Scrobbles by hour of day" });
-    const slot = W / 24, bw = slot * 0.62;
-    hours.forEach((v, h) => {
-      const x = slot * h + (slot - bw) / 2;
-      const hh = Math.max(v ? 2 : 0, ((base - top) * v) / max);
-      const r = svgEl("rect", { x, y: base - hh, width: bw, height: hh, rx: 2, class: h === peak && v ? "wa-peak" : "wa-hour" });
-      const tt = svgEl("title", {});
-      tt.textContent = `${hourLabel(h)}: ${v} scrobbles`;
-      r.append(tt);
-      s.append(r);
-    });
-    return s;
-  }
-
-  function statBox(k, v, sub, img, small) {
-    const b = el("div", "wa-lf-stat");
-    if (img) {
-      const i = document.createElement("img");
-      i.src = img;
-      i.alt = "";
-      i.loading = "lazy";
-      b.append(i);
-    }
-    const t = el("div");
-    t.append(text("div", "wa-lf-k", k), text("div", "wa-lf-v" + (small ? " wa-small" : ""), v));
-    if (sub) {
-      const s = el("div", "wa-lf-s");
-      if (sub instanceof Node) s.append(sub);
-      else s.textContent = sub;
-      t.append(s);
-    }
-    b.append(t);
-    return b;
-  }
-
-  function openSettings() {
-    const g = document.querySelector(".sbo-settings-btn");
-    if (g) g.click();
-  }
-
-  let lfShown = 0;
-  async function buildLastfm(content) {
-    lfShown = Date.now();
-    let sec = content.querySelector(":scope > .wa-lf");
-    if (!sec) {
-      sec = el("section", "wa-sec wa-lf");
-      sec.setAttribute("aria-label", "Your week on Last.fm");
-      content.append(sec);
-    }
-    const { user } = lastfmCreds();
-    const head = el("div", "wa-sec-head");
-    const h2 = text("h2", "", "Your week");
-    head.append(h2, text("small", "", user ? `Last.fm · ${user} · last 7 days` : "Last.fm"));
-    const data = await lastfmData();
-    if (!sec.isConnected) return;
-    lfShown = Date.now();
-    sec.replaceChildren(head);
-    if (data.error) {
-      const n = el("div", "wa-lf-note");
-      const msg = {
-        setup: "Connect <b>Last.fm</b> to see your listening week here: add your username and API key in the theme settings.",
-        key: "Last.fm didn't accept the <b>API key</b>. Check it in the theme settings.",
-        user: "Last.fm couldn't find that <b>username</b>, or its listening history is private.",
-        network: "Couldn't reach Last.fm. It'll try again next time you open Home.",
-        api: "Last.fm had a problem. It'll try again next time you open Home.",
-      }[data.error] || "Last.fm had a problem.";
-      n.innerHTML = msg;
-      if (data.error !== "network" && data.error !== "api") {
-        const b = text("button", "", "Open settings");
-        b.type = "button";
-        b.addEventListener("click", openSettings);
-        n.append(b);
-      }
-      sec.append(n);
-      return;
-    }
-    const grid = el("div", "wa-lf-grid");
-    const diff = data.prevTotal ? Math.round(((data.total - data.prevTotal) / data.prevTotal) * 100) : null;
-    const change = document.createElement("span");
-    if (diff !== null) {
-      const arrow = text("span", diff >= 0 ? "wa-lf-up" : "", `${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff)}%`);
-      change.append(arrow, ` vs ${data.prevTotal} the week before`);
-    } else change.textContent = `${data.artistsCount} artists`;
-    grid.append(statBox("Scrobbles", data.total.toLocaleString(), change));
-    if (data.topArtist) {
-      const b = statBox("Top artist", data.topArtist.name, `${data.topArtist.count} scrobbles`, null, true);
-      b.style.cursor = "pointer";
-      b.title = `Search Spotify for ${data.topArtist.name}`;
-      b.addEventListener("click", () => Spicetify.Platform.History.push(`/search/${encodeURIComponent(data.topArtist.name)}/artists`));
-      grid.append(b);
-    }
-    if (data.topSong) {
-      const b = statBox("Top track", data.topSong.name, `${data.topSong.artist} · ${data.topSong.count} plays`, data.topSong.img, true);
-      b.style.cursor = "pointer";
-      b.title = `Search Spotify for ${data.topSong.name}`;
-      b.addEventListener("click", () => Spicetify.Platform.History.push(`/search/${encodeURIComponent(`${data.topSong.name} ${data.topSong.artist}`)}/tracks`));
-      grid.append(b);
-    }
-    if (data.peakHour !== null) grid.append(statBox("Busiest hour", hourLabel(data.peakHour), `${data.peakCount} scrobbles`));
-    const charts = el("div", "wa-lf-charts");
-    const c1 = el("div", "wa-lf-chart");
-    const h1 = text("h3", "", "Scrobbles per day");
-    h1.append(el("span", "", '<span><i style="background:var(--spice-text,#fff)"></i>This week</span><span><i style="background:var(--spice-subtext,#b3b3b3);opacity:.35"></i>Last week</span>'));
-    const l1 = el("div", "wa-lf-labels");
-    l1.style.gridTemplateColumns = "repeat(7,1fr)";
-    for (const d of data.days) l1.append(text("span", "", d.label));
-    c1.append(h1, dailyChart(data.days), l1);
-    const c2 = el("div", "wa-lf-chart");
-    const h3 = text("h3", "", "Listening clock");
-    if (data.peakHour !== null) h3.append(text("span", "", `Busiest: ${hourLabel(data.peakHour)}`));
-    const l2 = el("div", "wa-lf-labels");
-    l2.style.gridTemplateColumns = "repeat(24,1fr)";
-    for (let hh = 0; hh < 24; hh++) l2.append(text("span", "", hh % 6 === 0 ? hourLabel(hh) : ""));
-    c2.append(h3, clockChart(data.hours), l2);
-    charts.append(c1, c2);
-    sec.append(grid, charts);
-  }
-
   function buildMore(content) {
     const more = el("div", "wa-more");
     const b = el("button", "", "");
@@ -3381,9 +3099,6 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
       for (const ms of [2500, 7000, 15000]) setTimeout(() => content.isConnected && buildRecents(content), ms);
     }
     if (shortcuts) buildBento(content, readShortcuts(shortcuts));
-    const lf = content.querySelector(":scope > .wa-lf");
-    if (settings.lastfm === false) lf && lf.remove();
-    else if (!lf || Date.now() - lfShown > LASTFM_TTL) buildLastfm(content);
     const qp = content.querySelector(":scope > .wa-qp");
     if (settings.quickPicks !== false && !qp) buildQuickPicks(content);
     else if (settings.quickPicks === false && qp) qp.remove();
@@ -3432,7 +3147,7 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
     });
     return sw;
   }
-  const SETTINGS_DEFAULTS = { extras: false, quickPicks: true, homeRows: "3", lastfm: true };
+  const SETTINGS_DEFAULTS = { extras: false, quickPicks: true, homeRows: "3", spicyLyrics: true };
   function addSettingsSection() {
     const panel = document.querySelector(".sbo-panel");
     if (!panel || panel.querySelector(".wa-settings")) return;
@@ -3457,53 +3172,34 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
     home.append(settingRow("Rows before More for you", "How many of Spotify's rows show after Made For; the rest fold away.", seg));
     put(home);
 
-    // Last.fm: username + API key (saved on this computer only)
-    const lf = el("div", "sbo-section");
-    lf.append(text("h3", "", "Last.fm"));
-    lf.append(settingRow("Your week on Home", "Scrobbles, top artist and track, and listening charts from Last.fm.", settingSwitch("lastfm")));
-    const creds = lastfmCreds();
-    const field = (key, placeholder, type) => {
-      const i = document.createElement("input");
-      i.className = "wa-lf-input";
-      i.type = type;
-      i.placeholder = placeholder;
-      i.value = creds[key] || "";
-      i.spellcheck = false;
-      i.autocomplete = "off";
-      i.addEventListener("change", () => {
-        const c = lastfmCreds();
-        c[key] = i.value.trim();
-        try {
-          localStorage.setItem(LASTFM_KEY, JSON.stringify(c));
-          localStorage.removeItem(LASTFM_CACHE);
-        } catch {
-          // kept for this session only
-        }
-        lfShown = 0;
-        queueTag();
-      });
-      return i;
-    };
-    lf.append(settingRow("Username", "Your Last.fm username.", field("user", "username", "text")));
-    const keyNote = el("small");
-    keyNote.append("Free: create one on Last.fm (any app name works). ");
-    const link = text("a", "", "Get an API key");
-    link.href = "#";
-    link.style.textDecoration = "underline";
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.open("https://www.last.fm/api/account/create", "_blank");
-    });
-    keyNote.append(link);
-    const keyRow = settingRow("API key", "", field("key", "API key", "password"));
-    keyRow.querySelector("small").replaceWith(keyNote);
-    lf.append(keyRow);
-    put(lf);
-
     const artist = el("div", "sbo-section");
     artist.append(text("h3", "", "Artist page"));
     artist.append(settingRow("Extra artist sections", "Show You Liked, Artist pick, On Tour, Featuring, Discovered on, Fans also like and the rest. Off: only Popular and Discography.", settingSwitch("extras")));
     put(artist);
+
+    const spicy = el("div", "sbo-section");
+    spicy.append(text("h3", "", "Spicy Lyrics"));
+    const lyricsSwitch = settingSwitch("spicyLyrics");
+    spicy.append(settingRow("Lyrics finder and editor", "One switch for all of it: finding lyrics on Spotify and LRCLIB when Spicy Lyrics has none, and the Lyrics card for adding, syncing, importing and exporting your own. Turn it off if you don't use Spicy Lyrics. Lyrics you saved are kept.", lyricsSwitch));
+    const openSaved = text("button", "wa-set-btn", "Open");
+    openSaved.type = "button";
+    openSaved.setAttribute("aria-label", "Open saved lyrics");
+    openSaved.addEventListener("click", () => {
+      Spicetify.PopupModal.hide();
+      window.__lyricsCard?.openSaved();
+    });
+    const openFolder = text("button", "wa-set-btn", "Open folder");
+    openFolder.type = "button";
+    openFolder.title = "Shows your lyrics files in File Explorer or Finder";
+    openFolder.addEventListener("click", () => window.__lyricsCard?.openFolder((message) => Spicetify.showNotification(message)));
+    const savedButtons = el("div", "wa-set-btns");
+    savedButtons.append(openFolder, openSaved);
+    const saved = settingRow("Saved lyrics", "Every song you have lyrics saved for. Open folder shows them all as files, so you can copy them somewhere safe. Open lists them, and can import a copy.", savedButtons);
+    const showSaved = () => { saved.style.display = settings.spicyLyrics ? "" : "none"; };
+    lyricsSwitch.addEventListener("click", showSaved);
+    showSaved();
+    spicy.append(saved);
+    put(spicy);
   }
   // "Reset to defaults" (the theme's button) also resets these settings; the
   // theme then rebuilds its panel, so add our sections to the new one
@@ -3562,7 +3258,9 @@ html.wa-dj-talking [data-testid="now-playing-widget"] img{filter:grayscale(1) co
   (function observe() {
     const root = document.querySelector(".Root__main-view");
     if (!root) return setTimeout(observe, 500);
-    new MutationObserver(queueTag).observe(root, { childList: true, subtree: true, characterData: true });
+    // The lyrics editor and Spicy Lyrics change all the time, and there is nothing to tag in them.
+    const isOwn = ({ target }) => (target.nodeType === 1 ? target : target.parentElement)?.closest(".lyrics-card-panel, #SpicyLyricsPage");
+    new MutationObserver((records) => { if (!tagQueued && !records.every(isOwn)) queueTag(); }).observe(root, { childList: true, subtree: true, characterData: true });
     queueTag();
   })();
 

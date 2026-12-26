@@ -15,6 +15,9 @@ $parts = @(
   "const GRAPHITE_CSS = $(ConvertTo-JsString (Read-Source 'graphite.css'));"
   (Read-Source 'custom.js')
   '}'
+  '{'
+  (Read-Source 'spicy-lyrics.js')
+  '}'
 )
 [IO.File]::WriteAllText($out, ($parts -join "`n"), $utf8)
 Write-Output 'Built reworked-spotify.js'
