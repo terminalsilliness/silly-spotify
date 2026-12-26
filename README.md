@@ -16,6 +16,16 @@ A silly spotify theme built on the Subtle Outline theme, for Windows and macOS.
 
 Click the paintbrush in the top bar to open the settings. If you don't use Spicy Lyrics, turn off **Lyrics finder and editor** there.
 
+## Lyrics editor
+
+Paste the lyrics, split words, and mark second voices and background vocals in **Edit**:
+
+![Editing lyrics](images/lyrics-edit.png)
+
+Then click along with the song in **Record** to time each line or word:
+
+![Timing lyrics](images/lyrics-record.png)
+
 ## Editing
 
 `reworked-spotify.js` is generated from `src/`, so edit the files there and run `src/build.ps1` (Windows).
